@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<title>콩콩펫 리듬</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#8f7bff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="콩콩펫 리듬">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 다정한 친구, 12살 눈높이
+IDEA: 내가 좋아하는 노래에 맞춰 콩콩펫 친구와 같이 콩콩 박자를 맞춰요
+COLOUR and TYPE: 밤하늘 보라 그라데이션 + 파스텔 줄(분홍·하늘·민트·노랑), 크림 카드 #fff8ec / Jua
+LAYOUT: 가로 화면은 왼쪽에 친구, 가운데 줄. 세로 화면은 줄이 화면 가득, 친구는 위쪽 구석
+*/
+:root{--ink:#3b2414;--soft:#7a5a40;--card:#fff8ec;--fr:#8f7bff;--pk:#ff7fa8}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#2b2350;color:var(--ink);font:17px/1.35 "Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button{font:inherit;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#bar{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left));pointer-events:none;z-index:2}
+#bar>*{pointer-events:auto}
+.ib{background:#fff;border:3px solid var(--fr);border-radius:999px;min-width:46px;min-height:46px;font-size:19px;padding:0 12px;flex:none}
+#sTitle{flex:1;color:#fff;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+#sScore{color:#fff;font-size:22px;text-shadow:0 2px 0 rgba(0,0,0,.25);min-width:70px;text-align:right}
+.ov{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));background:rgba(30,20,60,.55)}
+.ov.on{display:flex}
+.ov.full{background:linear-gradient(165deg,#3a2f7a,#6c4fb3 55%,#ff9fc0);align-items:stretch}
+.card{background:var(--card);border:5px solid var(--fr);border-radius:26px;padding:16px 20px;display:flex;flex-direction:column;gap:10px;text-align:center;width:min(460px,100%);max-height:100%;overflow:auto}
+.card h2{margin:0;font-size:30px;font-weight:400;color:var(--fr);line-height:1.1}
+.card p{margin:0}
+.btn{font-size:21px;background:#fff;border:3px solid var(--fr);border-radius:999px;padding:8px 22px;min-height:52px}
+.btn.main{background:var(--fr);color:#fff;font-size:24px}
+.btn.pk{border-color:var(--pk)}.btn.main.pk{background:var(--pk)}
+.btn:active,.ib:active{transform:translateY(2px)}
+.btn:disabled{opacity:.5}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.page{width:min(900px,100%);margin:0 auto;display:flex;flex-direction:column;gap:10px;overflow:auto;padding:4px}
+.top{display:flex;align-items:center;gap:10px}
+.top h2{flex:1;margin:0;font-size:28px;font-weight:400;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.top small{color:#ffe;font-size:16px}
+.wt{color:#fff}.wt .note{color:#f3e8ff}
+#homeArt{width:100%;height:clamp(110px,28vh,210px);display:block}
+.title{font-size:clamp(40px,8vmin,66px);color:#fff;margin:0;line-height:1.05;font-weight:400;text-shadow:0 4px 0 var(--pk),0 0 24px rgba(255,255,255,.4)}
+.sub{color:#f3e8ff;margin:0}
+.songs{display:flex;flex-direction:column;gap:10px;padding-bottom:16px}
+.song{display:flex;align-items:center;gap:12px;background:#fff;border:4px solid #d9cfff;border-radius:22px;padding:10px 14px;text-align:left;min-height:76px;width:100%}
+.song .ic{width:52px;height:52px;border-radius:16px;flex:none;display:flex;align-items:center;justify-content:center;font-size:28px;background:#efeaff}
+.song b{display:block;font-weight:400;font-size:21px;line-height:1.15;word-break:break-all}
+.song small{color:var(--soft);font-size:15px}
+.song .tx{flex:1}
+.song .bs{font-size:14px;color:var(--soft);text-align:right;white-space:nowrap}
+.song .del{border:none;background:#fff0f0;border-radius:12px;min-width:44px;min-height:44px;font-size:20px;flex:none}
+.song.add{border-style:dashed;border-color:#ffb3cd;background:#fff7fb}
+.sec{color:#fff;font-size:18px;margin:6px 4px 0}
+.dbtn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:20px;border:4px solid #d9cfff;background:#fff;min-height:96px}
+.dbtn b{font-weight:400;font-size:22px}
+.dbtn small{font-size:13px;color:var(--soft)}
+.dbtn .dl{display:flex;gap:3px}.dbtn .dl i{width:14px;height:22px;border-radius:5px;background:#d9cfff}
+.dbtn.on{border-color:var(--fr);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--fr)}
+.dbtn.on .dl i{background:var(--fr)}
+.stars{font-size:46px;color:#ffc93c;letter-spacing:4px;-webkit-text-stroke:1px #d9930b;line-height:1}
+.stars .off{color:#eadbc6;-webkit-text-stroke:1px #d6c2a8}
+.grade{font-size:64px;line-height:1;color:var(--pk);text-shadow:0 4px 0 #ffd3e2}
+.res{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:15px}
+.res div{background:#fff;border-radius:14px;padding:6px 2px}.res b{display:block;font-weight:400;font-size:22px}
+#gArt{width:100%;aspect-ratio:2/1;background:#2b2350;border-radius:18px;display:block}
+#wArt{width:100%;height:110px;display:block}
+.dots{display:flex;gap:6px;justify-content:center}.dots i{width:10px;height:10px;border-radius:50%;background:#e8d6bf}.dots i.on{background:var(--fr)}
+.note{font-size:14px;color:var(--soft)}
+.kb{color:var(--soft);font-size:15px}
+@media(hover:none) and (pointer:coarse){.kb{display:none}}
+#frList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,46%),1fr));gap:10px}
+.fr{background:#fff;border:4px solid #d9cfff;border-radius:22px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.fr canvas{width:120px;height:80px}
+.fr.on{border-color:var(--pk);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--pk)}
+.prog{height:16px;background:#eadfff;border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--fr),var(--pk));transition:width .15s}
+.opt{display:flex;align-items:center;gap:8px;justify-content:space-between;text-align:left}
+.opt>span{flex:1}
+.seg{display:flex;gap:4px}.seg button{border:3px solid var(--fr);background:#fff;border-radius:999px;min-height:42px;padding:0 12px;font-size:17px}.seg button.on{background:var(--fr);color:#fff}
+#calBig{font-size:22px;min-height:110px;border-radius:24px}
+@media(max-height:500px){.card{padding:8px 14px;gap:6px}.card h2{font-size:22px}.btn{min-height:42px;font-size:17px;padding:4px 16px}.btn.main{font-size:19px}.stars{font-size:34px}.grade{font-size:44px}.ib{min-width:40px;min-height:40px}.dbtn{min-height:76px}#homeArt{height:22vh}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="리듬 놀이판"></canvas>
+<div id="bar">
+ <button class="ib" id="bPause" type="button" aria-label="멈춤 메뉴">II</button>
+ <div id="sTitle"></div>
+ <div id="sScore">0</div>
+</div>
+
+<div class="ov full on" id="o-home"><div class="page wt" style="justify-content:center;align-items:center;text-align:center;max-width:640px">
+ <h1 class="title">콩콩펫 리듬</h1>
+ <p class="sub">좋아하는 노래에 맞춰 친구와 콩콩!</p>
+ <canvas id="homeArt"></canvas>
+ <button class="btn main pk" id="hPlay" type="button" style="width:min(340px,100%)">노래 고르기</button>
+ <div class="row2" style="width:min(340px,100%)"><button class="btn" id="hFriend" type="button">친구 고르기</button><button class="btn" id="hGuide" type="button">놀이 방법</button></div>
+ <button class="btn" id="hSet" type="button" style="width:min(340px,100%)">설정</button>
+ <p class="note" id="hNote"></p>
+</div></div>
+
+<div class="ov full" id="o-songs"><div class="page">
+ <div class="top"><button class="ib" data-back="home" type="button" aria-label="뒤로">&lt;</button><h2>어떤 노래로 할까요?</h2></div>
+ <div class="songs" id="songList"></div>
+ <input type="file" id="fileIn" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.flac,.opus" hidden>
+</div></div>
+
+<div class="ov" id="o-diff"><div class="card">
+ <h2 id="dTitle"></h2>
+ <p class="note" id="dInfo"></p>
+ <div class="row3" id="dList"></div>
+ <button class="btn main pk" id="dGo" type="button">시작!</button>
+ <button class="btn" id="dBack" type="button">다른 노래</button>
+</div></div>
+
+<div class="ov" id="o-load"><div class="card">
+ <h2 id="lTitle">박자를 세는 중…</h2>
+ <canvas id="wArt"></canvas>
+ <div class="prog"><i id="lBar"></i></div>
+ <p class="note" id="lNote">노래를 듣고 콩콩 노트를 만들고 있어요</p>
+ <button class="btn" id="lCancel" type="button">그만두기</button>
+</div></div>
+
+<div class="ov" id="o-res"><div class="card">
+ <h2 id="rTitle">다 했어요!</h2>
+ <div style="display:flex;align-items:center;justify-content:center;gap:16px"><div class="grade" id="rGrade">A</div><div><div class="stars" id="rStars"></div><p id="rScore" style="font-size:22px"></p></div></div>
+ <div class="res" id="rCounts"></div>
+ <p id="rNote" class="note"></p>
+ <button class="btn main pk" id="rAgain" type="button">한 번 더</button>
+ <div class="row2"><button class="btn" id="rDiff" type="button">난이도 바꾸기</button><button class="btn" id="rSongs" type="button">노래 고르기</button></div>
+</div></div>
+
+<div class="ov" id="o-pause"><div class="card">
+ <h2>잠깐 쉬어요</h2>
+ <button class="btn main pk" id="pGo" type="button">계속하기</button>
+ <div class="row2"><button class="btn" id="pAgain" type="button">처음부터</button><button class="btn" id="pSongs" type="button">노래 고르기</button></div>
+ <button class="btn" id="pEnd" type="button">여기서 끝내고 점수 보기</button>
+ <p class="kb">Esc: 멈춤 · 스페이스: 계속하기</p>
+</div></div>
+
+<div class="ov" id="o-guide"><div class="card">
+ <h2 id="gTitle"></h2>
+ <canvas id="gArt"></canvas>
+ <p id="gText"></p>
+ <div class="dots" id="gDots"></div>
+ <div class="row2"><button class="btn" id="gPrev" type="button">이전</button><button class="btn main" id="gNext" type="button">다음</button></div>
+</div></div>
+
+<div class="ov full" id="o-friend"><div class="page">
+ <div class="top"><button class="ib" data-back="home" type="button" aria-label="뒤로">&lt;</button><h2>같이 놀 친구</h2></div>
+ <p class="note" style="margin:0;color:#f3e8ff">콩콩펫런에서 지어 준 이름과 진화한 모습으로 나와요.</p>
+ <div id="frList"></div>
+</div></div>
+
+<div class="ov" id="o-set"><div class="card">
+ <h2>설정</h2>
+ <div class="opt"><span>노트 빠르기</span><div class="seg" id="optSpeed"></div></div>
+ <div class="opt"><span>누를 때 소리</span><div class="seg" id="optTap"></div></div>
+ <div class="opt"><span>박자 맞춤 <small class="note" id="offTxt"></small></span><div class="seg"><button type="button" id="offM">−</button><button type="button" id="offP">+</button></div></div>
+ <button class="btn" id="calGo" type="button">박자 맞춤 자동으로 하기</button>
+ <p class="note">노트가 소리보다 늦거나 빨리 오는 것 같으면 박자 맞춤을 해 보세요. 블루투스 이어폰은 소리가 조금 늦게 들려요.</p>
+ <button class="btn main" id="setClose" type="button">닫기</button>
+</div></div>
+
+<div class="ov" id="o-cal"><div class="card">
+ <h2>박자 맞춤</h2>
+ <p id="calTxt">‘똑’ 소리가 들릴 때마다 아래 버튼(또는 스페이스)을 눌러요. 8번이에요.</p>
+ <button class="btn main" id="calBig" type="button">똑!</button>
+ <button class="btn" id="calClose" type="button">닫기</button>
+</div></div>
+
+<div class="ov" id="o-msg"><div class="card">
+ <h2 id="mTitle"></h2>
+ <p id="mText"></p>
+ <button class="btn main" id="mOk" type="button">알겠어요</button>
+</div></div>
+
+<script>
+/*@@CHARS@@*/
+/*@@ANALYZE@@*/
+/*@@SONGS@@*/
+/*@@GAME@@*/
+</script>
+</body>
+</html>
