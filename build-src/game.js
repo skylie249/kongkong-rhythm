@@ -1,6 +1,27 @@
 // ===== 저장, 설정 =====
 const $=id=>document.getElementById(id);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// ===== 저장 데이터 버전 =====
+// 진행 기록은 이 기기(localStorage, IndexedDB)에 남아서 새 버전이 나와도 그대로 이어져요.
+// 새 버전이 어떤 기록과 맞지 않게 바뀌면, 그 부분의 숫자만 1 올려 주세요. 그 부분만 처음부터 시작해요.
+//  best: 최고 점수·별 (노트 만드는 방법 makeNotes/analyze나 점수·판정 규칙이 바뀌면 올림)
+//  lib : 저장해 둔 내 노래 목록 (저장 형식이 바뀌면 올림)
+//  opt : 설정(빠르기, 소리, 박자 맞춤, 난이도, 친구) (설정 값의 뜻이 바뀌면 올림)
+const DATA_VER={best:1,lib:1,opt:1};
+const DATA_KEYS={best:['kongRhythm.best'],lib:['kongRhythm.lib'],opt:['kongRhythm.speed','kongRhythm.tap','kongRhythm.offset','kongRhythm.diff','kongRhythm.friend']};
+const DATA_RESET=[];
+(function migrate(){
+ const had=Object.keys(localStorage).some(k=>k.startsWith('kongRhythm.')&&k!=='kongRhythm.dataVer');
+ let old=LS.get('kongRhythm.dataVer',null);
+ if(!old||typeof old!=='object')old=had?{best:1,lib:1,opt:1}:{}; // 버전 표시가 없던 첫 버전의 기록은 v1과 같아요
+ for(const part in DATA_VER){
+  if(old[part]==null||old[part]===DATA_VER[part])continue;
+  for(const k of DATA_KEYS[part])try{localStorage.removeItem(k)}catch(e){}
+  if(part==='lib')try{indexedDB.deleteDatabase('kongRhythm')}catch(e){}
+  DATA_RESET.push(part);
+ }
+ LS.set('kongRhythm.dataVer',DATA_VER);
+})();
 const BEST=LS.get('kongRhythm.best',{})||{};
 let LIB=LS.get('kongRhythm.lib',[]);if(!Array.isArray(LIB))LIB=[];
 const OPT={speed:[0,1,2].includes(LS.get('kongRhythm.speed',1))?LS.get('kongRhythm.speed',1):1,tap:LS.get('kongRhythm.tap',true)!==false,
@@ -426,5 +447,6 @@ function drawGuide(now){
 
 // ===== 시작 =====
 resize();homeInfo();requestAnimationFrame(loop);$('bar').style.visibility='hidden';
-if(!LS.get('kongRhythm.guided',0))setTimeout(()=>{if(isOn('home'))openGuide()},400);
+if(DATA_RESET.length){const nm={best:'최고 점수와 별',lib:'저장해 둔 내 노래 목록',opt:'설정'};setTimeout(()=>msg('새 버전이에요!','게임이 바뀌어서 '+DATA_RESET.map(k=>nm[k]).join(', ')+'만 처음부터 시작해요. 나머지는 그대로예요.'),500)}
+else if(!LS.get('kongRhythm.guided',0))setTimeout(()=>{if(isOn('home'))openGuide()},400);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
